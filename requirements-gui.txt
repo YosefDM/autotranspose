@@ -1,0 +1,4 @@
+# Only needed for `gui.cmd` / `autotranspose gui`, the tray icon and pop-up
+# panel. The terminal view (`run.cmd run`) needs nothing from this file, so the
+# base install stays small and this stays opt-in.
+PySide6-Essentials>=6.6

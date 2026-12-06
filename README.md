@@ -55,6 +55,47 @@ Other commands:
 .\run.cmd restore         # undo settings if a run was killed before cleaning up
 ```
 
+## Tray GUI
+
+A small pop-up panel instead of the terminal view:
+
+```powershell
+pip install -r requirements-gui.txt
+.\gui.cmd
+```
+
+It lives in the system tray, with the current shift drawn on the icon, and
+pops the panel up when clicked. The panel shows the shift, the detected key,
+the share of the music landing on white keys, an input level meter, and the
+status; `AUTO` turns off when you nudge the shift by hand with the `-` and `+`
+buttons, and turns back on when you click it. The gear chooses which device to
+listen to and which to play to, remembered in
+`%LOCALAPPDATA%\autotranspose\gui.json`.
+
+The GUI runs the same engine as `run`, so there is no second implementation of
+anything that matters.
+
+### What it does to your audio settings, and how it puts them back
+
+With a virtual audio cable installed (VB-CABLE, say), the GUI makes the cable
+your default output device, so *every* app feeds it with no per-app setup, and
+plays the shifted audio to a real output device. Because the keyboard's volume
+keys act on the default device, they would otherwise change the level of the
+cable -- the detector's input feed -- instead of the loudness, and the engine's
+level matching would then fight the change. So the GUI takes the volume keys
+over for as long as it runs and applies them to the device you are hearing.
+
+Everything is put back when you switch it off:
+
+| On exit | What happens |
+| --- | --- |
+| Power switch, or Quit | Default output restored, volume keys released |
+| Cable was already the default before it started | Default set to the output device, because "normal" has to mean a device you can hear |
+| Killed outright | The undo record on disk survives; `run.cmd restore` puts it back, and the next launch restores before it starts |
+
+The volume keys need no undoing: the hook belongs to the process, so a crash
+cannot leave them hijacked.
+
 ### Why `.cmd` and not `.ps1`
 
 A default Windows install refuses to run `.ps1` scripts at all:

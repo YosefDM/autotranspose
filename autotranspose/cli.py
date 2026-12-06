@@ -309,6 +309,20 @@ def cmd_run(args) -> int:
     return code
 
 
+def cmd_gui(args) -> int:
+    """Tray icon with a pop-up panel. The engine is identical to `run`."""
+    try:
+        from .gui import main as gui_main
+    except ImportError:
+        console.print(
+            "[yellow]The GUI needs PySide6.[/yellow] Install it with "
+            "`pip install PySide6-Essentials`, or use `run` for the terminal view."
+        )
+        return 2
+
+    return gui_main([])
+
+
 def cmd_doctor(args) -> int:
     from . import doctor
 
@@ -448,6 +462,9 @@ def main(argv: list[str] | None = None) -> int:
         "fewer dropouts and more latency",
     )
     p.set_defaults(func=cmd_run)
+
+    p = sub.add_parser("gui", help="tray icon with a small pop-up panel")
+    p.set_defaults(func=cmd_gui)
 
     p = sub.add_parser(
         "restore",
